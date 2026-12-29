@@ -45,15 +45,15 @@
 
 ### 懒人方式：AI Agent 一键安装（Antigravity / Claude Code / Cursor / Codex 等）
 
-如果你正在使用任意桌面/终端 AI Agent，直接把下面这段提示词复制发给它，即可自动查找目录、下载最新 Release 并完成解压校验（装好插件工坊后，其它插件可直接在其「插件商店」内一键安装更新）：
+如果你正在使用任意桌面/终端 AI Agent，直接把下面这段提示词复制发给它，即可自动找目录、拉取最新 Release 并完成解压校验：
 
 ```text
 请帮我安装 OK-WW「插件工坊」插件（https://github.com/Ryshcyn/ok-plugin-workshop）：
 1. 查找我电脑上的 OK-WW 安装目录（包含 data\apps\ok-ww\working 的路径），若未找到请先向我确认路径；
 2. 检查 OK-WW 是否正在运行，若在运行先提醒我退出（含系统托盘）；
 3. 从 https://github.com/Ryshcyn/ok-plugin-workshop/releases/latest 下载最新的 ok-plugin-workshop-*.zip；
-4. 解压并覆盖安装到 <OK-WW目录>\data\apps\ok-ww\working\ok_import\ok_plugin_workshop\（目录名必须是下划线 ok_plugin_workshop，确保 manifest.json 与 PluginWorkshopTab.py 位于同一层，避免多套一层目录）；
-5. 校验 manifest.json 与 bundled_registry.json 完整后，提醒我重新启动 OK-WW，左侧栏出现「插件工坊」即可使用。
+4. 解压并覆盖安装到 <OK-WW目录>\data\apps\ok-ww\working\ok_import\ok_plugin_workshop\（目录名必须是下划线 ok_plugin_workshop，确保 manifest.json 与 PluginWorkshopTab.py 位于同一层）；
+5. 校验 manifest.json 与 bundled_registry.json 完整后，提醒我重新启动 OK-WW，在左侧「插件工坊」页面即可一键下载和管理其他插件。
 ```
 
 ### 手动安装
