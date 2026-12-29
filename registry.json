@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-29",
+  "plugins": [
+    {
+      "file_name": "ok_plugin_workshop",
+      "script_name": "插件工坊",
+      "author": "Ryshcyn",
+      "version": "1.0.0",
+      "description": "OK-WW 统一插件工坊：在一个页面集中管理插件启动、参数配置、在线下载、GitHub Release 与 Git 分支更新，支持侧边栏收纳。",
+      "repository": "Ryshcyn/ok-plugin-workshop",
+      "default_branch": "main",
+      "subdir": "ok_plugin_workshop",
+      "kind": "page",
+      "tags": ["工具", "插件管理"],
+      "homepage": "https://github.com/Ryshcyn/ok-plugin-workshop"
+    },
+    {
+      "file_name": "ok_cube_duel",
+      "script_name": "命运博弈",
+      "author": "Ryshcyn",
+      "version": "1.2.5",
+      "description": "鸣潮「方块对决·命运博弈」自动对局托管插件：精确 DP 决策、0–9 专用数字识别、全徽记全等级与 42 种场地特殊效果适配。",
+      "repository": "Ryshcyn/ok-cube-duel",
+      "default_branch": "main",
+      "subdir": "ok_cube_duel",
+      "kind": "task",
+      "tags": ["小游戏", "自动对局"],
+      "homepage": "https://github.com/Ryshcyn/ok-cube-duel"
+    },
+    {
+      "file_name": "ok_darts",
+      "script_name": "飞镖自动对局",
+      "author": "Ryshcyn",
+      "version": "1.0.3",
+      "description": "鸣潮「飞镖台·旧伊甸」自动瞄准与完美时机投掷插件：支持 301/501/701 最优收尾路径、闭环自适应准星伺服与动态指针追踪，兼容云鸣潮与本地 PC 端（需使用金色稳定性最高飞镖，其他飞镖未测试）。",
+      "repository": "Ryshcyn/ok-darts",
+      "default_branch": "main",
+      "subdir": "ok_darts",
+      "kind": "task",
+      "tags": ["小游戏", "自动对局"],
+      "homepage": "https://github.com/Ryshcyn/ok-darts"
+    },
+    {
+      "file_name": "ok_cloud_pointer_lock",
+      "script_name": "云鸣潮视角锁",
+      "author": "Ryshcyn",
+      "version": "1.0.0",
+      "description": "一键切换云鸣潮「真实鼠标锁定（大世界手动转视角）」与「假指针锁定（后台挂机）」，无需重启、不改原版文件。",
+      "repository": "Ryshcyn/ok-cloud-pointer-lock",
+      "default_branch": "main",
+      "subdir": "ok_cloud_pointer_lock",
+      "kind": "task",
+      "tags": ["工具", "云鸣潮"],
+      "homepage": "https://github.com/Ryshcyn/ok-cloud-pointer-lock"
+    },
+    {
+      "file_name": "ok_team_workshop",
+      "script_name": "队伍工坊",
+      "author": "Ryshcyn",
+      "version": "1.1.5",
+      "description": "角色连招与队伍代码工坊：接入 coco-ww 与 ok-ww 社区配队仓库，支持秒开异步搜索、一键导入、代码编辑及导入/内置代码切换。",
+      "repository": "Ryshcyn/ok-team-workshop",
+      "default_branch": "main",
+      "subdir": "",
+      "kind": "page",
+      "tags": ["战斗", "配队代码"],
+      "homepage": "https://github.com/Ryshcyn/ok-team-workshop"
+    }
+  ]
+}

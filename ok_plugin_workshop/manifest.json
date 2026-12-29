@@ -1,0 +1,14 @@
+{
+  "file_name": "ok_plugin_workshop",
+  "script_name": "插件工坊",
+  "version": "1.0.0",
+  "author": "Ryshcyn",
+  "description": "OK-WW 统一插件工坊：在一个页面集中管理插件启动、参数配置、在线下载，支持 GitHub Release 与 Git 分支更新及侧边栏收纳。",
+  "tasks": [],
+  "custom_tabs": [
+    [
+      "PluginWorkshopTab",
+      "PluginWorkshopTab"
+    ]
+  ]
+}
