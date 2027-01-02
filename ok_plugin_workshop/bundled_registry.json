@@ -70,7 +70,7 @@
       "file_name": "ok_team_workshop",
       "script_name": "队伍工坊",
       "author": "Ryshcyn",
-      "version": "1.1.7",
+      "version": "1.1.8",
       "description": "角色连招与队伍代码工坊：接入 coco-ww 与 ok-ww 社区配队仓库，支持全角色头像、场景/角色/当前队伍筛选、结构化配队详情卡片、跨源去重、异步下载与内置/导入代码切换。",
       "repository": "Ryshcyn/ok-team-workshop",
       "default_branch": "main",
