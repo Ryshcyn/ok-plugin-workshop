@@ -14,6 +14,7 @@ from typing import Any
 
 PLUGIN_DIR = Path(__file__).resolve().parent
 PLUGIN_NAMESPACE = "ok_plugin_workshop"
+PLUGIN_VERSION = "1.1.1"
 
 DEFAULT_WORKSHOP_REPO = "Ryshcyn/ok-plugin-workshop"
 DEFAULT_REGISTRY_URLS = [

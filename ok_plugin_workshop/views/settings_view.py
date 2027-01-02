@@ -24,12 +24,12 @@ from ok.ui.qt.kit.inputs import ComboBox
 from ok.ui.qt.kit.labels import Label
 from ok.ui.qt.kit.switch import Switch
 
-from .. import __version__
 from ..ui_helpers import format_version, pending_change_text, plugin_manifest_meta
 from ..workshop_config import (
     DEFAULT_REGISTRY_URLS,
     DEFAULT_WORKSHOP_REPO,
     PLUGIN_NAMESPACE,
+    PLUGIN_VERSION,
     PROXY_PRESETS,
     SIDEBAR_MODE_ALL,
     SIDEBAR_MODE_NONE,
@@ -355,7 +355,7 @@ class SettingsView(QWidget):
         entry = self_entry or {}
         plugin_root = Path(__file__).resolve().parents[1]
         version = str(entry.get("version") or plugin_manifest_meta(plugin_root).get("version") or "")
-        self.self_version_pill.setText(format_version(version) or format_version(__version__))
+        self.self_version_pill.setText(format_version(version) or format_version(PLUGIN_VERSION))
         if pending is not None:
             msg, _tone = pending_change_text(pending)
             self.self_status_label.setText(msg)

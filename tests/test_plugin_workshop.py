@@ -515,6 +515,25 @@ class PluginWorkshopTests(unittest.TestCase):
         self.assertIn("[1/2]", msg)
         self.assertIn("50%", msg)
 
+    def test_no_imports_from_synthetic_root_package(self):
+        """Ensure no plugin module imports symbols from root ``__init__.py`` (not executed by OK-WW)."""
+        import ast
+
+        plugin_dir = ROOT / "ok_plugin_workshop"
+        for py_file in plugin_dir.rglob("*.py"):
+            tree = ast.parse(py_file.read_text(encoding="utf-8"))
+            depth = len(py_file.relative_to(plugin_dir).parts) - 1
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module is None and node.level == depth + 1:
+                    names = [alias.name for alias in node.names]
+                    # Only submodule names (files/dirs under plugin_dir) are safe under OK-WW's synthetic package
+                    for name in names:
+                        is_submodule = (plugin_dir / f"{name}.py").is_file() or (plugin_dir / name).is_dir()
+                        self.assertTrue(
+                            is_submodule,
+                            f"{py_file.relative_to(ROOT)}:{node.lineno} imports non-submodule {name!r} from root __init__.py",
+                        )
+
 
 if __name__ == "__main__":
     unittest.main()
