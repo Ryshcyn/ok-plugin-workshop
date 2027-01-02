@@ -34,7 +34,7 @@ def should_fold_plugin(
     sidebar_mode: str,
     override: str | None = None,
 ) -> bool:
-    """Pure policy helper deciding whether ``namespace`` should be folded off the main sidebar."""
+    """Decide whether ``namespace`` should be folded off the main sidebar."""
     if namespace == PLUGIN_NAMESPACE:
         return False
     if override == "pinned":
@@ -45,14 +45,22 @@ def should_fold_plugin(
         return False
     if sidebar_mode == SIDEBAR_MODE_ALL:
         return True
-    # Default: SIDEBAR_MODE_TASKS_ONLY — fold task plugins, keep custom-tab plugins on sidebar.
     return has_tasks and not has_custom_tabs
+
+
+def compute_embedded_splitter_sizes(total_width: int) -> list[int]:
+    """Compute proportional two-pane splitter widths for an embedded custom tab."""
+    usable = max(540, int(total_width or 0))
+    left = max(180, min(260, int(usable * 0.28)))
+    right = max(320, usable - left)
+    return [left, right]
 
 
 class SidebarManager:
     """Coordinates sidebar visibility and optional custom-page embedding inside OK-WW."""
 
     def __init__(self, config: WorkshopConfig, workshop_widget=None):
+        """Initialize the sidebar manager for the given workshop config and page widget."""
         self.config = config
         self.workshop_widget = workshop_widget
         self._hidden_keys: set[str] = set()
@@ -60,9 +68,11 @@ class SidebarManager:
         self._embedded_namespace: str | None = None
         self._embedded_host = None
         self._embedded_restore_ops: list[Any] = []
+        self._nav_connected = False
 
     @staticmethod
     def _main_window():
+        """Return OK-WW's active ``MainWindow`` instance if available."""
         try:
             from ok import og
             return getattr(og, "main_window", None)
@@ -71,6 +81,7 @@ class SidebarManager:
 
     @staticmethod
     def _controller(window):
+        """Return the ``ImportedTabs`` controller attached to ``window``."""
         return getattr(window, "_imported_tab_controller", None) if window is not None else None
 
     def install_hook(self) -> None:
@@ -102,7 +113,7 @@ class SidebarManager:
         setattr(ImportedTabs, "_ok_plugin_workshop_active_manager", manager_ref)
         window = self._main_window()
         nav = getattr(window, "navigation", None) if window is not None else None
-        if nav is not None and not getattr(self, "_nav_connected", False):
+        if nav is not None and not self._nav_connected:
             try:
                 nav.current_changed.connect(self._on_nav_changed)
                 self._nav_connected = True
@@ -110,7 +121,7 @@ class SidebarManager:
                 pass
 
     def _on_nav_changed(self, key: str) -> None:
-        """If the user clicks a pinned sidebar item whose widget is embedded, return it first."""
+        """Return an embedded custom page to ``MainWindow.stack`` if clicked on the sidebar."""
         target = self._embedded_widget
         if target is None:
             return
@@ -136,6 +147,7 @@ class SidebarManager:
         return task_tab, custom_widgets
 
     def is_folded(self, namespace: str) -> bool:
+        """Return ``True`` if ``namespace`` should currently be folded off the sidebar."""
         try:
             from ok import og
             entry = og.task_manager.imported_scripts.get(namespace, {})
@@ -183,20 +195,17 @@ class SidebarManager:
                 if folded:
                     desired_hidden.add(key)
 
-        # Show items that should no longer be hidden
         for key in list(self._hidden_keys - desired_hidden):
             if nav.has_item(key):
                 nav.item(key).setVisible(True)
             self._hidden_keys.discard(key)
 
-        # Hide items that should be folded
         current_key = nav.current_key()
         for key in desired_hidden:
             if nav.has_item(key):
                 nav.item(key).setVisible(False)
                 self._hidden_keys.add(key)
 
-        # If the user was on a page whose nav item was just hidden, move selection cleanly.
         if current_key in desired_hidden and self.workshop_widget is not None and isValid(self.workshop_widget):
             if window.stack.indexOf(self.workshop_widget) >= 0:
                 window.switch_to(self.workshop_widget)
@@ -204,7 +213,7 @@ class SidebarManager:
         nav.update()
 
     def open_plugin_page(self, namespace: str) -> bool:
-        """Navigate MainWindow to the plugin's custom tab (or task tab if no custom tab)."""
+        """Navigate ``MainWindow`` to the plugin's custom tab (or task tab if no custom tab)."""
         window = self._main_window()
         if window is None:
             return False
@@ -222,16 +231,15 @@ class SidebarManager:
         window.switch_to(target)
         return True
 
-    def _adapt_embedded_widget(self, widget) -> None:
+    def _adapt_embedded_widget(self, widget, host_widget=None) -> None:
         """Apply reversible compact-layout adaptations so full-page tabs fit cleanly inside Workshop."""
         self._embedded_restore_ops = []
         try:
             from PySide6.QtCore import Qt
-            from PySide6.QtWidgets import QPlainTextEdit
+            from PySide6.QtWidgets import QPlainTextEdit, QSplitter
         except Exception:
             return
 
-        # 1. Trim CustomTab/Tab large outer page margins while embedded
         vbox = getattr(widget, "vBoxLayout", None)
         if vbox is not None:
             orig_margins = vbox.contentsMargins()
@@ -242,7 +250,6 @@ class SidebarManager:
                 lambda v=vbox, m=orig_margins, a=orig_align: (v.setContentsMargins(m), v.setAlignment(a))
             )
 
-        # 2. Relax overly tall minimumHeight on embedded code editors so the whole page fits without page scrolling
         for editor in widget.findChildren(QPlainTextEdit):
             orig_min_h = editor.minimumHeight()
             if orig_min_h > 160:
@@ -251,20 +258,19 @@ class SidebarManager:
                     lambda e=editor, h=orig_min_h: e.setMinimumHeight(h)
                 )
 
-        # 3. Hide redundant standalone plugin updater row while hosted inside Plugin Workshop
         for attr in ("_ok_workshop_update_button", "_ok_workshop_update_label"):
             extra = getattr(widget, attr, None)
             if extra is not None and not extra.isHidden():
                 extra.hide()
                 self._embedded_restore_ops.append(lambda w=extra: w.show())
 
-        # 4. Give the right-hand editor pane a balanced width on embedded splitters
         try:
-            from PySide6.QtWidgets import QSplitter
+            host_width = host_widget.width() if host_widget is not None else 0
+            target_sizes = compute_embedded_splitter_sizes(host_width or widget.width() or 720)
             for splitter in widget.findChildren(QSplitter):
                 if splitter.count() == 2:
                     orig_sizes = list(splitter.sizes())
-                    splitter.setSizes([195, 520])
+                    splitter.setSizes(target_sizes)
                     if any(orig_sizes):
                         self._embedded_restore_ops.append(
                             lambda s=splitter, sz=orig_sizes: s.setSizes(sz)
@@ -290,8 +296,9 @@ class SidebarManager:
             return None
         if window.stack.indexOf(widget) >= 0:
             window.stack.removeWidget(widget)
-        self._adapt_embedded_widget(widget)
-        widget.setParent(host_layout.parentWidget())
+        host_widget = host_layout.parentWidget()
+        self._adapt_embedded_widget(widget, host_widget=host_widget)
+        widget.setParent(host_widget)
         host_layout.addWidget(widget, 1)
         widget.show()
         self._embedded_widget = widget
@@ -329,7 +336,7 @@ class SidebarManager:
             pass
 
     def restore_all(self) -> None:
-        """Unhide every sidebar item hidden by Plugin Workshop and return embedded widgets."""
+        """Unhide every sidebar item hidden by Plugin Workshop, disconnect hooks, and restore widgets."""
         self.restore_embedded()
         try:
             from ok.ui.qt.plugins.imported_tabs import ImportedTabs
@@ -340,6 +347,12 @@ class SidebarManager:
         window = self._main_window()
         nav = getattr(window, "navigation", None) if window is not None else None
         if nav is not None:
+            if self._nav_connected:
+                try:
+                    nav.current_changed.disconnect(self._on_nav_changed)
+                except Exception:
+                    pass
+                self._nav_connected = False
             for key in list(self._hidden_keys):
                 try:
                     if nav.has_item(key):

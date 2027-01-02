@@ -6,7 +6,7 @@
       "file_name": "ok_plugin_workshop",
       "script_name": "插件工坊",
       "author": "Ryshcyn",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "OK-WW 统一插件工坊：在一个页面集中管理插件启动、参数配置、在线下载、GitHub Release 与 Git 分支更新，支持侧边栏收纳。",
       "repository": "Ryshcyn/ok-plugin-workshop",
       "default_branch": "main",

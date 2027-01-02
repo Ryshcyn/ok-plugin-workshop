@@ -13,12 +13,15 @@ BUNDLED_REGISTRY_PATH = PLUGIN_DIR / "bundled_registry.json"
 
 
 def _requests():
+    """Import ``requests`` lazily to avoid startup overhead."""
     import requests
     return requests
 
 
 @dataclass
 class RegistryPlugin:
+    """Single plugin entry from the online/bundled registry or user custom list."""
+
     file_name: str
     script_name: str
     repository: str
@@ -30,9 +33,12 @@ class RegistryPlugin:
     kind: str = "task"  # "task" | "page" | "hybrid"
     tags: list[str] = field(default_factory=list)
     homepage: str = ""
+    asset_pattern: str = ""
+    is_custom: bool = False
 
     @classmethod
-    def from_dict(cls, raw: dict[str, Any]) -> RegistryPlugin | None:
+    def from_dict(cls, raw: dict[str, Any], *, is_custom: bool = False) -> RegistryPlugin | None:
+        """Parse and validate a raw catalog dictionary into a :class:`RegistryPlugin`."""
         if not isinstance(raw, dict):
             return None
         file_name = str(raw.get("file_name") or "").strip()
@@ -61,6 +67,8 @@ class RegistryPlugin:
             kind=kind,
             tags=tags,
             homepage=str(raw.get("homepage") or f"https://github.com/{repo_slug}").strip(),
+            asset_pattern=str(raw.get("asset_pattern") or "").strip(),
+            is_custom=bool(is_custom or raw.get("is_custom", False)),
         )
 
 
@@ -80,6 +88,7 @@ def parse_registry_payload(payload: Any) -> tuple[list[RegistryPlugin], str]:
 
 
 def load_bundled_registry(path: Path | str | None = None) -> tuple[list[RegistryPlugin], str]:
+    """Load the offline bundled registry JSON shipped inside the plugin directory."""
     target = Path(path) if path is not None else BUNDLED_REGISTRY_PATH
     if not target.is_file():
         return [], ""
@@ -94,6 +103,7 @@ def fetch_online_registry(
     urls: list[str] | tuple[str, ...] | None = None,
     *,
     proxy_prefix: str = "",
+    timeout: tuple[int, int] = (4, 10),
     session=None,
 ) -> tuple[list[RegistryPlugin], str, str]:
     """Fetch the plugin registry from the first responsive URL.
@@ -115,7 +125,7 @@ def fetch_online_registry(
     errors: list[str] = []
     for url in candidate_urls:
         try:
-            response = client.get(url, headers={"User-Agent": USER_AGENT}, timeout=(8, 15))
+            response = client.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
             response.raise_for_status()
             payload = response.json()
             plugins, updated_at = parse_registry_payload(payload)
@@ -135,11 +145,11 @@ def merge_registry_with_custom(
     plugins: list[RegistryPlugin],
     custom_repos: list[dict[str, Any]] | None = None,
 ) -> list[RegistryPlugin]:
-    """Merge registry entries with user-added custom repositories (deduplicated by file_name)."""
+    """Merge registry entries with user-added custom repositories (deduplicated by ``file_name``)."""
     by_id: dict[str, RegistryPlugin] = {p.file_name: p for p in plugins}
     result = list(plugins)
     for raw in custom_repos or []:
-        parsed = RegistryPlugin.from_dict(raw)
+        parsed = RegistryPlugin.from_dict(raw, is_custom=True)
         if parsed is not None and parsed.file_name not in by_id:
             by_id[parsed.file_name] = parsed
             result.append(parsed)
